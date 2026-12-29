@@ -1,0 +1,34 @@
+{
+  "bundler": "vite",
+  "projectName": "fpl",
+  "mode": "file-router",
+  "typescript": true,
+  "packageManager": "bun",
+  "includeExamples": false,
+  "tailwind": true,
+  "projectPreset": "default",
+  "routerOnly": false,
+  "addOnOptions": {
+    "biome": {
+      "preset": "recommended"
+    },
+    "drizzle": {
+      "database": "sqlite"
+    }
+  },
+  "git": true,
+  "install": true,
+  "intent": true,
+  "version": 1,
+  "framework": "react",
+  "chosenAddOns": [
+    "biome",
+    "nitro",
+    "clerk",
+    "compiler",
+    "drizzle",
+    "form",
+    "shadcn",
+    "tanstack-query"
+  ]
+}
