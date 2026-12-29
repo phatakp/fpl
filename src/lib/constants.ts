@@ -1,3 +1,9 @@
+export const TOURNAMENT = {
+	IPL: "IPL",
+	WORLDCUP: "WC",
+	BBL: "BBL",
+} as const;
+
 export const TEAM = {
 	CSK: "CSK",
 	RCB: "RCB",

@@ -2,7 +2,13 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { config } from "dotenv";
 import { db } from ".";
-import { type DBTeam, teams } from "./schema";
+import {
+	type DBTeam,
+	teamStandings,
+	teams,
+	tournaments,
+	tournamentTeams,
+} from "./schema";
 
 config({ path: ".env.local" });
 config({ path: ".env" });
@@ -13,20 +19,35 @@ async function read(fileName: string) {
 	return JSON.parse(rawData);
 }
 
-async function seedTeams() {
-	const records: Pick<DBTeam, "code" | "name">[] = await read("teams.json");
+async function seedTournaments() {
 	await db
-		.insert(teams)
-		.values(
-			records.map((d) => ({
-				...d,
-				won: 0,
-				played: 0,
-				lost: 0,
-				noResult: 0,
-				points: 0,
-			})),
-		)
+		.insert(tournaments)
+		.values({
+			id: "IPL-2027",
+			code: "IPL",
+			season: 2027,
+			name: "Indian Premier League",
+		})
+		.onConflictDoNothing();
+	console.log(`Successfully seeded Tournament records.`);
+}
+
+async function seedTeams() {
+	const records: DBTeam[] = await read("teams.json");
+	await db.insert(teams).values(records).onConflictDoNothing();
+
+	const tournamentTeamRecords = records.map((r) => ({
+		tournamentId: "IPL-2027",
+		teamCode: r.code,
+	}));
+
+	await db
+		.insert(tournamentTeams)
+		.values(tournamentTeamRecords)
+		.onConflictDoNothing();
+	await db
+		.insert(teamStandings)
+		.values(tournamentTeamRecords)
 		.onConflictDoNothing();
 	console.log(`Successfully seeded Teams ${records.length} records.`);
 }
@@ -34,6 +55,7 @@ async function seedTeams() {
 async function seed() {
 	try {
 		console.log("Started Seeding...");
+		await seedTournaments();
 		await seedTeams();
 	} catch (error) {
 		console.error("Error seeding database:", error);
