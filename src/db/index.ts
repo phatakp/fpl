@@ -20,8 +20,4 @@ if (process.env.NODE_ENV !== "production") {
 	globalForDb.__db = db;
 }
 
-export type DbClient = typeof db;
-export type DbOrTx = Pick<
-	DbClient,
-	"select" | "insert" | "update" | "delete" | "batch" | "query" | "transaction"
->;
+export type DbOrTx = typeof db;

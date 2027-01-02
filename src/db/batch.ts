@@ -1,6 +1,6 @@
 import type { BatchItem, BatchResponse } from "drizzle-orm/batch";
 import { mapDbError } from "./errors";
-import { type DbClient, db } from "./index";
+import type { DbOrTx } from "./index";
 
 type SqliteBatchTuple = readonly [
 	BatchItem<"sqlite">,
@@ -9,7 +9,7 @@ type SqliteBatchTuple = readonly [
 
 export async function runAtomicBatch<const T extends SqliteBatchTuple>(
 	queries: T,
-	client: Pick<DbClient, "batch"> = db,
+	client: Pick<DbOrTx, "batch">,
 ): Promise<BatchResponse<T>> {
 	try {
 		return await client.batch(queries);

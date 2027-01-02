@@ -1,12 +1,12 @@
 CREATE TABLE `match_scores` (
-	`match_id` integer NOT NULL,
+	`match_id` text NOT NULL,
 	`team_code` text NOT NULL,
 	`is_bat_first` integer DEFAULT false NOT NULL,
 	`is_winner` integer DEFAULT false NOT NULL,
-	`runs` integer NOT NULL,
-	`balls` integer NOT NULL,
-	`max_balls` integer DEFAULT 120 NOT NULL,
-	`wickets` integer NOT NULL,
+	`runs` integer DEFAULT 0 NOT NULL,
+	`balls` integer DEFAULT 0 NOT NULL,
+	`max_balls` integer NOT NULL,
+	`wickets` integer DEFAULT 0 NOT NULL,
 	PRIMARY KEY(`match_id`, `team_code`),
 	FOREIGN KEY (`match_id`) REFERENCES `matches`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`team_code`) REFERENCES `teams`(`code`) ON UPDATE no action ON DELETE restrict,
@@ -42,22 +42,35 @@ CREATE TABLE `matches` (
 CREATE UNIQUE INDEX `matches_tournament_number_uq` ON `matches` (`tournament_id`,`number`);--> statement-breakpoint
 CREATE INDEX `matches_tournament_status_idx` ON `matches` (`tournament_id`,`status`);--> statement-breakpoint
 CREATE TABLE `predictions` (
-	`id` text PRIMARY KEY NOT NULL,
-	`match_id` integer,
-	`selected_team_code` text,
+	`match_id` text,
 	`user_id` text NOT NULL,
+	`selected_team_code` text,
+	`tournament_id` text NOT NULL,
 	`is_double` integer DEFAULT false NOT NULL,
-	`stake` integer NOT NULL,
+	`is_settled` integer DEFAULT false NOT NULL,
+	`stake` integer DEFAULT 0 NOT NULL,
 	`earnings` integer DEFAULT 0 NOT NULL,
 	`created_at` integer DEFAULT (unixepoch()*1000) NOT NULL,
 	`updated_at` integer DEFAULT (unixepoch()*1000) NOT NULL,
+	PRIMARY KEY(`match_id`, `user_id`),
 	FOREIGN KEY (`match_id`) REFERENCES `matches`(`id`) ON UPDATE no action ON DELETE cascade,
-	FOREIGN KEY (`selected_team_code`) REFERENCES `teams`(`code`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE cascade,
+	FOREIGN KEY (`selected_team_code`) REFERENCES `teams`(`code`) ON UPDATE no action ON DELETE cascade,
+	FOREIGN KEY (`tournament_id`) REFERENCES `tournaments`(`id`) ON UPDATE no action ON DELETE cascade,
 	CONSTRAINT "prediction_amt_check" CHECK("predictions"."stake" >= 0)
 );
 --> statement-breakpoint
-CREATE UNIQUE INDEX `prediction_unq_idx` ON `predictions` (`match_id`,`user_id`);--> statement-breakpoint
+CREATE TABLE `profiles` (
+	`user_id` text NOT NULL,
+	`tournament_id` text NOT NULL,
+	`doubles` integer DEFAULT 5 NOT NULL,
+	`balance` integer DEFAULT 0 NOT NULL,
+	`is_paid` integer DEFAULT false NOT NULL,
+	PRIMARY KEY(`tournament_id`, `user_id`),
+	FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE cascade,
+	FOREIGN KEY (`tournament_id`) REFERENCES `tournaments`(`id`) ON UPDATE no action ON DELETE cascade
+);
+--> statement-breakpoint
 CREATE TABLE `team_standings` (
 	`tournament_id` text NOT NULL,
 	`team_code` text NOT NULL,
@@ -71,7 +84,7 @@ CREATE TABLE `team_standings` (
 	`balls_faced` integer DEFAULT 0 NOT NULL,
 	`runs_against` integer DEFAULT 0 NOT NULL,
 	`balls_bowled` integer DEFAULT 0 NOT NULL,
-	`net_run_rate` real DEFAULT 0 NOT NULL,
+	`net_run_rate` integer DEFAULT 0 NOT NULL,
 	PRIMARY KEY(`tournament_id`, `team_code`),
 	FOREIGN KEY (`tournament_id`) REFERENCES `tournaments`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`team_code`) REFERENCES `teams`(`code`) ON UPDATE no action ON DELETE cascade,
@@ -104,13 +117,13 @@ CREATE TABLE `tournaments` (
 	CONSTRAINT "tournament_code_check" CHECK("code" IN ('IPL', 'WC', 'BBL'))
 );
 --> statement-breakpoint
+CREATE UNIQUE INDEX `tournaments_one_active_uq` ON `tournaments` (`is_active`) WHERE "tournaments"."is_active" = 1;--> statement-breakpoint
 CREATE TABLE `users` (
 	`id` text PRIMARY KEY NOT NULL,
 	`email` text NOT NULL,
 	`name` text NOT NULL,
 	`image_url` text,
 	`is_admin` integer DEFAULT false NOT NULL,
-	`doubles` integer NOT NULL,
 	`created_at` integer DEFAULT (unixepoch()*1000) NOT NULL,
 	`updated_at` integer DEFAULT (unixepoch()*1000) NOT NULL
 );

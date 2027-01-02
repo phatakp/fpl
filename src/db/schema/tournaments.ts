@@ -1,4 +1,11 @@
-import { check, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { sql } from "drizzle-orm";
+import {
+	check,
+	integer,
+	sqliteTable,
+	text,
+	uniqueIndex,
+} from "drizzle-orm/sqlite-core";
 import { TOURNAMENT } from "#/lib/constants";
 import type { Tournament } from "#/types/enums";
 import { isEnumCheck } from "./common";
@@ -19,5 +26,10 @@ export const tournaments = sqliteTable(
 			.notNull()
 			.default(false), // 0 = false, 1 = true
 	},
-	(t) => [check("tournament_code_check", isEnumCheck(t.code, TOURNAMENT))],
+	(t) => [
+		check("tournament_code_check", isEnumCheck(t.code, TOURNAMENT)),
+		uniqueIndex("tournaments_one_active_uq")
+			.on(t.isActive)
+			.where(sql`${t.isActive} = 1`),
+	],
 );

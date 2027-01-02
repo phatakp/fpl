@@ -67,7 +67,7 @@ export const matches = sqliteTable(
 export const matchScores = sqliteTable(
 	"match_scores",
 	{
-		matchId: integer("match_id")
+		matchId: text("match_id")
 			.notNull()
 			.references(() => matches.id, { onDelete: "cascade" }),
 		teamCode: text("team_code")
@@ -81,10 +81,10 @@ export const matchScores = sqliteTable(
 			.$type<boolean>() // TS type safety
 			.notNull()
 			.default(false), // 0 = false, 1 = true
-		runs: integer("runs").notNull(),
-		balls: integer("balls").notNull(),
-		maxBalls: integer("max_balls").notNull().default(120),
-		wickets: integer("wickets").notNull(),
+		runs: integer("runs").notNull().default(0),
+		balls: integer("balls").notNull().default(0),
+		maxBalls: integer("max_balls").notNull(),
+		wickets: integer("wickets").notNull().default(0),
 	},
 	(t) => [
 		primaryKey({ columns: [t.matchId, t.teamCode] }),

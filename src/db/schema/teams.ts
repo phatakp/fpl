@@ -1,10 +1,10 @@
 import { sql } from "drizzle-orm";
 import {
 	check,
+	customType,
 	index,
 	integer,
 	primaryKey,
-	real,
 	sqliteTable,
 	text,
 } from "drizzle-orm/sqlite-core";
@@ -12,6 +12,19 @@ import { TEAM } from "#/lib/constants";
 import type { Team } from "#/types/enums";
 import { isEnumCheck } from "./common";
 import { tournaments } from "./tournaments";
+
+const nrr = customType<{ data: number; driverData: number }>({
+	dataType() {
+		return "integer";
+	},
+	toDriver(value) {
+		const scaled = Math.round(value * 1000);
+		return scaled === 0 ? 0 : scaled;
+	},
+	fromDriver(value) {
+		return value / 1000;
+	},
+});
 
 export const teams = sqliteTable(
 	"teams",
@@ -63,7 +76,7 @@ export const teamStandings = sqliteTable(
 		ballsFaced: integer("balls_faced").notNull().default(0), // use full quota balls if team was all out
 		runsAgainst: integer("runs_against").notNull().default(0),
 		ballsBowled: integer("balls_bowled").notNull().default(0), // use full quota balls if opponent was all out
-		netRunRate: real("net_run_rate").notNull().default(0),
+		netRunRate: nrr("net_run_rate").notNull().default(0),
 	},
 	(table) => [
 		primaryKey({ columns: [table.tournamentId, table.teamCode] }),
